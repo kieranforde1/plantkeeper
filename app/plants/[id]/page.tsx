@@ -56,6 +56,74 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
     : false;
   const showRepottingWarning = neverRepotted || repottedLongAgo;
 
+  function buildPrompt(): string {
+    const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const waterStatus = waterStatusVal === 'overdue'
+      ? `OVERDUE by ${Math.abs(waterDays!)} day(s)`
+      : waterStatusVal === 'due-soon'
+      ? `Due in ${waterDays} day(s)`
+      : waterDays !== null ? `OK — next in ${waterDays} day(s)` : 'Not set';
+
+    const feedStatus = feedStatusVal === 'overdue'
+      ? `OVERDUE by ${Math.abs(feedDays!)} day(s)`
+      : feedStatusVal === 'due-soon'
+      ? `Due in ${feedDays} day(s)`
+      : feedDays !== null ? `OK — next in ${feedDays} day(s)` : 'Not set';
+
+    const repotStatus = plant.last_repotted_at
+      ? `Last repotted ${formatDistanceToNow(new Date(plant.last_repotted_at))} ago${showRepottingWarning ? ' (may be due)' : ''}`
+      : 'Never repotted';
+
+    const lines: string[] = [
+      `You are a plant care assistant. Today is ${today}.`,
+      ``,
+      `## My plant: ${plant.name}`,
+      plant.common_name ? `Common name: ${plant.common_name}` : '',
+      plant.scientific_name ? `Scientific name: ${plant.scientific_name}` : '',
+      plant.room ? `Location: ${plant.room}` : '',
+      plant.date_acquired ? `Acquired: ${plant.date_acquired}` : '',
+      plant.pot_diameter_cm || plant.pot_type ? `Pot: ${[plant.pot_diameter_cm ? `${plant.pot_diameter_cm}cm` : null, plant.pot_type].filter(Boolean).join(', ')}` : '',
+      ``,
+      `## Current care status`,
+      `- Watering: ${waterStatus} (schedule: every ${plant.watering_frequency_days ?? '?'} days${plant.last_watered_at ? `, last watered ${formatDistanceToNow(new Date(plant.last_watered_at))} ago` : ', never watered'})`,
+      `- Feeding: ${feedStatus} (schedule: every ${plant.feeding_frequency_days ?? '?'} days${plant.feed_type ? ` with ${plant.feed_type}` : ''}${plant.last_fed_at ? `, last fed ${formatDistanceToNow(new Date(plant.last_fed_at))} ago` : ', never fed'})`,
+      `- Repotting: ${repotStatus}`,
+      ``,
+      `## Care requirements`,
+      plant.light_requirement ? `- Light: ${plant.light_requirement}` : '',
+      plant.humidity_preference ? `- Humidity: ${plant.humidity_preference}` : '',
+      (plant.temperature_min_c || plant.temperature_max_c) ? `- Temperature: ${plant.temperature_min_c ?? '?'}–${plant.temperature_max_c ?? '?'}°C` : '',
+      plant.difficulty ? `- Difficulty: ${plant.difficulty}` : '',
+      plant.toxicity ? `- Toxicity: ${plant.toxicity}` : '',
+      ``,
+    ];
+
+    if (plant.positioning_notes || plant.repotting_notes || plant.seasonal_notes || plant.common_problems?.length) {
+      lines.push(`## Species notes`);
+      if (plant.positioning_notes) lines.push(`- Positioning: ${plant.positioning_notes}`);
+      if (plant.repotting_notes) lines.push(`- Repotting: ${plant.repotting_notes}`);
+      if (plant.seasonal_notes) lines.push(`- Seasonal: ${plant.seasonal_notes}`);
+      if (plant.common_problems?.length) lines.push(`- Common problems: ${plant.common_problems.join(', ')}`);
+      lines.push('');
+    }
+
+    const recentLogs = (plant.care_logs ?? []).slice(0, 10);
+    if (recentLogs.length) {
+      lines.push(`## Recent care history (last ${recentLogs.length} events)`);
+      recentLogs.forEach(log => {
+        const date = format(new Date(log.logged_at), 'd MMM yyyy');
+        const notes = log.notes ? ` — ${log.notes}` : '';
+        lines.push(`- ${date}: ${log.log_type.replace('_', ' ')}${notes}`);
+      });
+      lines.push('');
+    }
+
+    lines.push(`Based on everything above, what should I prioritise for this plant right now? Are there any issues I should be aware of or actions I should take?`);
+
+    return lines.filter(l => l !== null).join('\n');
+  }
+
   async function logCare(logType: string, notes?: string) {
     const res = await fetch('/api/care-logs', {
       method: 'POST',
@@ -260,6 +328,18 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             </div>
           )}
         </div>
+
+        {/* Copy AI prompt */}
+        <button
+          onClick={() => {
+            navigator.clipboard.writeText(buildPrompt());
+            toast.success('Prompt copied — paste it into any AI chat');
+          }}
+          className="w-full py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2"
+          style={{ background: 'var(--color-surface)', border: '1px solid #e5e7eb', color: 'var(--color-muted-text)' }}
+        >
+          📋 Copy AI prompt
+        </button>
 
         {/* Care history timeline */}
         <div>
