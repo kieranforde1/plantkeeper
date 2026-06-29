@@ -12,6 +12,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { RetirePlantDialog } from '@/components/retire-plant-dialog';
 import { QuickLogSheet } from '@/components/quick-log-sheet';
+import { DiagnoseSheet } from '@/components/diagnose-sheet';
 
 const LOG_ICONS: Record<string, string> = {
   watered: '💧',
@@ -29,6 +30,7 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
   const { data: settings } = useSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [retireOpen, setRetireOpen] = useState(false);
+  const [diagnoseOpen, setDiagnoseOpen] = useState(false);
   const [logOpen, setLogOpen] = useState<'watered' | 'fed' | 'repotted' | 'note' | null>(null);
   const [accordionOpen, setAccordionOpen] = useState(false);
 
@@ -100,8 +102,8 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             </button>
             {menuOpen && (
               <div className="absolute right-0 top-10 rounded-xl shadow-lg overflow-hidden z-10" style={{ background: 'var(--color-surface)', minWidth: '180px' }}>
-                <button className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style={{ color: 'var(--color-text)' }} onClick={() => { setMenuOpen(false); }}>
-                  🔍 Re-identify
+                <button className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style={{ color: 'var(--color-text)' }} onClick={() => { setMenuOpen(false); setDiagnoseOpen(true); }}>
+                  🔬 Diagnose plant
                 </button>
                 <button
                   className="block w-full text-left px-4 py-3 text-sm hover:bg-red-50"
@@ -279,6 +281,17 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
         onClose={() => setRetireOpen(false)}
         onRetired={() => { window.location.href = '/'; }}
       />
+
+      {diagnoseOpen && (
+        <DiagnoseSheet
+          plantId={id}
+          plantName={plant.name}
+          commonName={plant.common_name}
+          scientificName={plant.scientific_name}
+          onClose={() => setDiagnoseOpen(false)}
+          onSaved={() => { setDiagnoseOpen(false); mutate(); toast.success('🔬 Diagnosis saved to care log'); }}
+        />
+      )}
     </div>
   );
 }
