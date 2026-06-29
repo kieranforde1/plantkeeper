@@ -1,0 +1,6 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='192' height='192' viewBox='0 0 192 192'>
+  <rect width='192' height='192' fill='#FAFAF7'/>
+  <ellipse cx='96' cy='86.4' rx='48' ry='67.19999999999999' fill='#7B9E87' opacity='0.7' transform='rotate(-20 96 86.4)'/>
+  <ellipse cx='96' cy='86.4' rx='38.400000000000006' ry='57.599999999999994' fill='#5CA87A' opacity='0.6' transform='rotate(20 96 86.4)'/>
+  <line x1='96' y1='38.400000000000006' x2='96' y2='153.60000000000002' stroke='#3D7A5A' stroke-width='4.800000000000001' stroke-linecap='round'/>
+</svg>

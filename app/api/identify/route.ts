@@ -1,0 +1,70 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { anthropic } from '@/lib/claude';
+
+const IDENTIFY_PROMPT = `You are a plant identification expert. Examine this image and identify the plant.
+Return ONLY a valid JSON object — no markdown, no prose, just raw JSON — with exactly these fields:
+{
+  "identified": true,
+  "confidence": "high" | "medium" | "low",
+  "common_name": string,
+  "scientific_name": string,
+  "watering_frequency_days": number,
+  "feeding_frequency_days": number,
+  "feed_type": string,
+  "light_requirement": "full sun" | "bright indirect" | "medium indirect" | "low light",
+  "humidity_preference": "low" | "medium" | "high",
+  "temperature_min_c": number,
+  "temperature_max_c": number,
+  "difficulty": "easy" | "moderate" | "expert",
+  "toxicity": "non-toxic" | "toxic to pets" | "toxic to pets and children",
+  "positioning_notes": string,
+  "repotting_notes": string,
+  "seasonal_notes": string,
+  "common_problems": string[],
+  "watering_group_suggestion": "daily" | "twice-weekly" | "weekly" | "bi-weekly" | "monthly"
+}
+If you cannot identify the plant, return:
+{ "identified": false, "reason": "brief explanation" }`;
+
+export async function POST(req: NextRequest) {
+  const { imageUrl } = await req.json();
+
+  let imageData: string;
+  try {
+    const res = await fetch(imageUrl);
+    if (!res.ok) throw new Error('fetch failed');
+    const buffer = await res.arrayBuffer();
+    imageData = Buffer.from(buffer).toString('base64');
+  } catch {
+    return NextResponse.json({ error: 'Could not fetch image' }, { status: 400 });
+  }
+
+  try {
+    const message = await anthropic.messages.create({
+      model: 'claude-3-5-sonnet-latest',
+      max_tokens: 1024,
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'image',
+              source: { type: 'base64', media_type: 'image/jpeg', data: imageData },
+            },
+            { type: 'text', text: IDENTIFY_PROMPT },
+          ],
+        },
+      ],
+    });
+
+    const text = message.content[0].type === 'text' ? message.content[0].text : '';
+    try {
+      const result = JSON.parse(text);
+      return NextResponse.json(result);
+    } catch {
+      return NextResponse.json({ identified: false, reason: 'parse error' });
+    }
+  } catch {
+    return NextResponse.json({ error: 'AI service unavailable' }, { status: 502 });
+  }
+}
