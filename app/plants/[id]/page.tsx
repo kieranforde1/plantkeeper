@@ -33,6 +33,7 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
   const [diagnoseOpen, setDiagnoseOpen] = useState(false);
   const [logOpen, setLogOpen] = useState<'watered' | 'fed' | 'repotted' | 'note' | null>(null);
   const [accordionOpen, setAccordionOpen] = useState(false);
+  const [repotOpen, setRepotOpen] = useState(false);
 
   if (!plant || !settings) {
     return (
@@ -178,23 +179,50 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             </button>
           </div>
 
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-sm" style={{ color: 'var(--color-text)' }}>🪴 Repotting</span>
-              {showRepottingWarning && <span className="ml-2 text-xs" style={{ color: 'var(--color-due-soon)' }}>⚠️ May be due</span>}
-              <p className="text-xs" style={{ color: 'var(--color-muted-text)' }}>
-                {plant.last_repotted_at
-                  ? `Last repotted ${formatDistanceToNow(new Date(plant.last_repotted_at))} ago`
-                  : 'Never repotted'}
-              </p>
+          <div>
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setRepotOpen(o => !o)}
+                className="flex items-center gap-1 text-left"
+              >
+                <span className="text-sm" style={{ color: 'var(--color-text)' }}>🪴 Repotting</span>
+                {showRepottingWarning && <span className="ml-1 text-xs" style={{ color: 'var(--color-due-soon)' }}>⚠️ May be due</span>}
+                <span className="text-xs ml-1" style={{ color: 'var(--color-muted-text)' }}>{repotOpen ? '▲' : '▼'}</span>
+              </button>
+              <button
+                onClick={() => setLogOpen('repotted')}
+                className="px-3 py-1.5 rounded-xl text-sm font-semibold"
+                style={{ background: '#e5e7eb', color: 'var(--color-text)' }}
+              >
+                Log repot
+              </button>
             </div>
-            <button
-              onClick={() => setLogOpen('repotted')}
-              className="px-3 py-1.5 rounded-xl text-sm font-semibold"
-              style={{ background: '#e5e7eb', color: 'var(--color-text)' }}
-            >
-              Log repot
-            </button>
+            <p className="text-xs mt-0.5" style={{ color: 'var(--color-muted-text)' }}>
+              {plant.last_repotted_at
+                ? `Last repotted ${formatDistanceToNow(new Date(plant.last_repotted_at))} ago`
+                : 'Never repotted'}
+            </p>
+            {repotOpen && (
+              <div className="mt-3 space-y-2">
+                {showRepottingWarning && (
+                  <p className="text-xs p-3 rounded-xl" style={{ background: '#E8A83820', color: 'var(--color-due-soon)' }}>
+                    {neverRepotted
+                      ? 'This plant has never been repotted. Plants are often pot-bound when purchased and may need a slightly larger pot to thrive.'
+                      : `Last repotted ${formatDistanceToNow(new Date(plant.last_repotted_at!))} ago — most houseplants benefit from repotting every 1–2 years as roots fill their current pot.`}
+                  </p>
+                )}
+                {plant.repotting_notes && (
+                  <p className="text-xs p-3 rounded-xl" style={{ background: 'var(--color-bg)', color: 'var(--color-text)' }}>
+                    💡 {plant.repotting_notes}
+                  </p>
+                )}
+                {(plant.pot_diameter_cm || plant.pot_type) && (
+                  <p className="text-xs" style={{ color: 'var(--color-muted-text)' }}>
+                    Current pot: {[plant.pot_diameter_cm ? `${plant.pot_diameter_cm}cm` : null, plant.pot_type].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
