@@ -12,7 +12,8 @@ interface StepPhotoProps {
 }
 
 export function StepPhoto({ photoUrl, onPhotoUploaded, onIdentify, onSkip }: StepPhotoProps) {
-  const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -29,6 +30,7 @@ export function StepPhoto({ photoUrl, onPhotoUploaded, onIdentify, onSkip }: Ste
       alert('Upload failed: ' + msg);
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   }
 
@@ -37,9 +39,8 @@ export function StepPhoto({ photoUrl, onPhotoUploaded, onIdentify, onSkip }: Ste
       <h2 className="text-xl font-bold" style={{ color: 'var(--color-text)' }}>Add a photo</h2>
       <p className="text-sm" style={{ color: 'var(--color-muted-text)' }}>Take a photo of your plant for AI identification</p>
 
-      <button
-        onClick={() => fileRef.current?.click()}
-        className="w-full h-56 rounded-2xl border-2 border-dashed flex items-center justify-center relative overflow-hidden transition-colors"
+      <div
+        className="w-full h-56 rounded-2xl border-2 border-dashed flex items-center justify-center relative overflow-hidden"
         style={{ borderColor: 'var(--color-primary-brand)', background: 'var(--color-surface)' }}
       >
         {photoUrl ? (
@@ -51,20 +52,33 @@ export function StepPhoto({ photoUrl, onPhotoUploaded, onIdentify, onSkip }: Ste
           </div>
         ) : (
           <div className="text-center">
-            <div className="text-4xl mb-2">📷</div>
-            <p className="text-sm font-medium" style={{ color: 'var(--color-primary-brand)' }}>Tap to take photo</p>
+            <div className="text-4xl mb-2">🌿</div>
+            <p className="text-sm font-medium" style={{ color: 'var(--color-muted-text)' }}>No photo yet</p>
           </div>
         )}
-      </button>
+      </div>
 
-      <input
-        ref={fileRef}
-        type="file"
-        accept="image/*"
-        capture="environment"
-        className="hidden"
-        onChange={handleFile}
-      />
+      <div className="grid grid-cols-2 gap-3">
+        <button
+          onClick={() => cameraRef.current?.click()}
+          disabled={uploading}
+          className="py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
+          style={{ background: 'var(--color-surface)', border: '1px solid #e5e7eb', color: 'var(--color-text)' }}
+        >
+          📷 Take photo
+        </button>
+        <button
+          onClick={() => galleryRef.current?.click()}
+          disabled={uploading}
+          className="py-2.5 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-opacity disabled:opacity-40"
+          style={{ background: 'var(--color-surface)', border: '1px solid #e5e7eb', color: 'var(--color-text)' }}
+        >
+          🖼️ Choose from gallery
+        </button>
+      </div>
+
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={handleFile} />
+      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
 
       <div className="flex flex-col gap-3">
         <button
