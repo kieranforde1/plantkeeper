@@ -33,13 +33,13 @@ export async function POST(req: NextRequest) {
   let mediaType = 'image/jpeg';
   try {
     const res = await fetch(imageUrl);
-    if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
+    if (!res.ok) throw new Error(`Image fetch returned ${res.status}`);
     const contentType = res.headers.get('content-type') ?? 'image/jpeg';
     mediaType = contentType.split(';')[0];
     const buffer = await res.arrayBuffer();
     imageData = Buffer.from(buffer).toString('base64');
-  } catch {
-    return NextResponse.json({ error: 'Could not fetch image' }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json({ identified: false, reason: `Could not load image: ${err instanceof Error ? err.message : String(err)}` });
   }
 
   const validMediaTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
@@ -71,7 +71,7 @@ export async function POST(req: NextRequest) {
     } catch {
       return NextResponse.json({ identified: false, reason: 'parse error' });
     }
-  } catch {
-    return NextResponse.json({ error: 'AI service unavailable' }, { status: 502 });
+  } catch (err) {
+    return NextResponse.json({ identified: false, reason: `AI error: ${err instanceof Error ? err.message : String(err)}` });
   }
 }
