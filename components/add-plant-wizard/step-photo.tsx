@@ -61,7 +61,6 @@ export function StepPhoto({ photoUrl, onPhotoUploaded, onIdentify, onSkip }: Ste
         ref={fileRef}
         type="file"
         accept="image/*"
-        capture="environment"
         className="hidden"
         onChange={handleFile}
       />
