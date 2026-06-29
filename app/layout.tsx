@@ -31,7 +31,7 @@ export default function RootLayout({
       <body className="min-h-full antialiased" style={{ fontFamily: 'system-ui, sans-serif' }}>
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <NavShell>{children}</NavShell>
-          <Toaster richColors />
+          <Toaster richColors position="top-center" />
         </ThemeProvider>
       </body>
     </html>
