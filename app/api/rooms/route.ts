@@ -23,3 +23,12 @@ export async function POST(req: NextRequest) {
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ count: data });
 }
+
+export async function DELETE(req: NextRequest) {
+  const supabase = createServerClient();
+  const name = new URL(req.url).searchParams.get('name');
+  if (!name) return NextResponse.json({ error: 'name required' }, { status: 400 });
+  const { error } = await supabase.from('plants').update({ room: null }).eq('room', name);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  return new NextResponse(null, { status: 204 });
+}

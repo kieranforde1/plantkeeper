@@ -63,11 +63,8 @@ export default function SettingsPage() {
   }
 
   async function handleDeleteRoom(name: string) {
-    await fetch('/api/plants', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ room_filter: name, room: null }),
-    }).catch(() => {});
+    const res = await fetch(`/api/rooms?name=${encodeURIComponent(name)}`, { method: 'DELETE' });
+    if (!res.ok) { toast.error('Failed to delete room'); return; }
     mutateRooms();
     toast.success('Room deleted');
   }

@@ -17,18 +17,22 @@ export function RetirePlantDialog({ open, plantId, onClose, onRetired }: RetireP
   async function handleRetire() {
     if (!reason) return;
     setSaving(true);
-    await fetch(`/api/plants/${plantId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        is_retired: true,
-        retired_at: new Date().toISOString(),
-        retired_reason: reason,
-        notes,
-      }),
-    });
-    setSaving(false);
-    onRetired();
+    try {
+      const res = await fetch(`/api/plants/${plantId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          is_retired: true,
+          retired_at: new Date().toISOString(),
+          retired_reason: reason,
+          notes,
+        }),
+      });
+      if (!res.ok) return;
+      onRetired();
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (

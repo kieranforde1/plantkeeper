@@ -100,9 +100,6 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             </button>
             {menuOpen && (
               <div className="absolute right-0 top-10 rounded-xl shadow-lg overflow-hidden z-10" style={{ background: 'var(--color-surface)', minWidth: '180px' }}>
-                <Link href={`/plants/${id}/edit`} className="block px-4 py-3 text-sm hover:bg-gray-50" style={{ color: 'var(--color-text)' }} onClick={() => setMenuOpen(false)}>
-                  ✏️ Edit all fields
-                </Link>
                 <button className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style={{ color: 'var(--color-text)' }} onClick={() => { setMenuOpen(false); }}>
                   🔍 Re-identify
                 </button>

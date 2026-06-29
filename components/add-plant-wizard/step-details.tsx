@@ -59,6 +59,7 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
             color: '#7B9E87',
           }),
         });
+        if (!res.ok) throw new Error('Failed to create watering group');
         const grp = await res.json();
         resolvedGroupId = grp.id;
       }
