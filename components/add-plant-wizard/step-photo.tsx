@@ -24,8 +24,9 @@ export function StepPhoto({ photoUrl, onPhotoUploaded, onIdentify, onSkip }: Ste
       const tempId = crypto.randomUUID();
       const url = await uploadToStorage(compressed, tempId);
       onPhotoUploaded(url);
-    } catch {
-      alert('Upload failed. Please try again.');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : JSON.stringify(err);
+      alert('Upload failed: ' + msg);
     } finally {
       setUploading(false);
     }
