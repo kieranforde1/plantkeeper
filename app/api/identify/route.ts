@@ -30,14 +30,20 @@ export async function POST(req: NextRequest) {
   const { imageUrl } = await req.json();
 
   let imageData: string;
+  let mediaType = 'image/jpeg';
   try {
     const res = await fetch(imageUrl);
-    if (!res.ok) throw new Error('fetch failed');
+    if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
+    const contentType = res.headers.get('content-type') ?? 'image/jpeg';
+    mediaType = contentType.split(';')[0];
     const buffer = await res.arrayBuffer();
     imageData = Buffer.from(buffer).toString('base64');
   } catch {
     return NextResponse.json({ error: 'Could not fetch image' }, { status: 400 });
   }
+
+  const validMediaTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+  const safeMediaType = validMediaTypes.includes(mediaType) ? mediaType : 'image/jpeg';
 
   try {
     const message = await anthropic.messages.create({
@@ -49,7 +55,7 @@ export async function POST(req: NextRequest) {
           content: [
             {
               type: 'image',
-              source: { type: 'base64', media_type: 'image/jpeg', data: imageData },
+              source: { type: 'base64', media_type: safeMediaType as 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp', data: imageData },
             },
             { type: 'text', text: IDENTIFY_PROMPT },
           ],
@@ -57,7 +63,8 @@ export async function POST(req: NextRequest) {
       ],
     });
 
-    const text = message.content[0].type === 'text' ? message.content[0].text : '';
+    const raw = message.content[0].type === 'text' ? message.content[0].text : '';
+    const text = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
     try {
       const result = JSON.parse(text);
       return NextResponse.json(result);
