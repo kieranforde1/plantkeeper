@@ -57,6 +57,7 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
   const showRepottingWarning = neverRepotted || repottedLongAgo;
 
   function buildPrompt(): string {
+    if (!plant) return '';
     const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
     const waterStatus = waterStatusVal === 'overdue'
