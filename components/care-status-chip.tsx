@@ -20,7 +20,7 @@ export function CareStatusChip({ type, status, daysUntil }: CareStatusChipProps)
 
   return (
     <span
-      className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium"
+      className="inline-flex items-center gap-1 text-sm px-2.5 py-1 rounded-full font-medium"
       style={{ background: `${config.color}20`, color: config.color }}
       aria-label={ariaLabel}
     >

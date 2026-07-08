@@ -94,12 +94,12 @@ export default function Dashboard() {
     <div className="p-4 max-w-5xl mx-auto">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold" style={{ fontFamily: 'var(--font-plus-jakarta), system-ui', color: 'var(--color-text)' }}>
+        <h1 className="text-3xl font-bold" style={{ fontFamily: 'var(--font-plus-jakarta), system-ui', color: 'var(--color-text)' }}>
           My Plants
         </h1>
         <Link
           href="/plants/new"
-          className="px-4 py-2 rounded-xl text-sm font-semibold text-white"
+          className="px-5 py-3 rounded-xl text-base font-semibold text-white"
           style={{ background: 'var(--color-primary-brand)' }}
         >
           + Add Plant
@@ -144,7 +144,7 @@ export default function Dashboard() {
         placeholder="Search plants…"
         value={search}
         onChange={e => setSearch(e.target.value)}
-        className="w-full mb-3 px-4 py-2.5 rounded-xl text-sm border outline-none"
+        className="w-full mb-3 px-4 py-3 rounded-xl text-base border outline-none"
         style={{ background: 'var(--color-surface)', borderColor: '#e5e7eb', color: 'var(--color-text)' }}
       />
 
@@ -154,7 +154,7 @@ export default function Dashboard() {
           <button
             key={tab.key}
             onClick={() => setFilter(tab.key)}
-            className="whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium transition-colors"
+            className="whitespace-nowrap px-4 py-2 rounded-full text-base font-medium transition-colors"
             style={{
               background: filter === tab.key ? 'var(--color-primary-brand)' : 'var(--color-surface)',
               color: filter === tab.key ? 'white' : 'var(--color-muted-text)',

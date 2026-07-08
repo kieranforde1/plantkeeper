@@ -150,3 +150,9 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* Unlayered: wins over Tailwind's text-* utilities without !important.
+   Keeps all form fields at >=16px so iOS Safari doesn't auto-zoom on focus. */
+input, select, textarea {
+  font-size: 16px;
+}
