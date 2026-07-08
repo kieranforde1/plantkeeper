@@ -61,11 +61,15 @@ export function DebugOverlay() {
   }
 
   return (
-    <div data-debug-overlay className="fixed z-[9999]" style={{ top: '6px', right: '6px' }}>
+    <div
+      data-debug-overlay
+      className="fixed z-[9999]"
+      style={{ top: 'calc(env(safe-area-inset-top, 0px) + 14px)', right: '10px' }}
+    >
       <button
         onClick={toggle}
-        className="w-7 h-7 rounded-full text-xs flex items-center justify-center"
-        style={{ background: 'rgba(0,0,0,0.55)', color: 'white' }}
+        className="w-9 h-9 rounded-full text-base flex items-center justify-center shadow-lg"
+        style={{ background: 'rgba(0,0,0,0.75)', color: 'white', border: '1px solid rgba(255,255,255,0.3)' }}
         aria-label="Debug info"
       >
         🐞
