@@ -66,7 +66,7 @@ export function PlantCard({ plant, settings, onOptimisticUpdate, onOptimisticRev
   }
 
   return (
-    <Link href={`/plants/${plant.id}`} className="block">
+    <Link href={`/plants/${plant.id}`} className="block min-w-0">
       <div className="rounded-2xl overflow-hidden shadow-sm relative group" style={{ background: 'var(--color-surface)' }}>
         {/* Photo */}
         <div className="relative h-40 w-full">
