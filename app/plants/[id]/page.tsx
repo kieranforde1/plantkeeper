@@ -172,9 +172,6 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             </button>
             {menuOpen && (
               <div className="absolute right-0 top-10 rounded-xl shadow-lg overflow-hidden z-10" style={{ background: 'var(--color-surface)', minWidth: '180px' }}>
-                <button className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50" style={{ color: 'var(--color-text)' }} onClick={() => { setMenuOpen(false); setDiagnoseOpen(true); }}>
-                  🔬 Diagnose plant
-                </button>
                 <button
                   className="block w-full text-left px-4 py-3 text-sm hover:bg-red-50"
                   style={{ color: 'var(--color-overdue)' }}
@@ -207,6 +204,15 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             <span className="px-3 py-1 rounded-full text-xs font-medium" style={{ background: '#E05C5C20', color: 'var(--color-overdue)' }}>⚠️ {plant.toxicity}</span>
           )}
         </div>
+
+        {/* Diagnose */}
+        <button
+          onClick={() => setDiagnoseOpen(true)}
+          className="w-full py-3 rounded-xl font-semibold text-white flex items-center justify-center gap-2"
+          style={{ background: 'var(--color-secondary-brand)' }}
+        >
+          🔬 Diagnose plant
+        </button>
 
         {/* Care status panel */}
         <div className="rounded-2xl p-4 space-y-3" style={{ background: 'var(--color-surface)' }}>

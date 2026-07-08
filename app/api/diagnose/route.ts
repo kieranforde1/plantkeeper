@@ -41,7 +41,9 @@ If the image is too unclear to assess, return:
 
   try {
     const message = await anthropic.messages.create({
-      model: 'claude-opus-4-8',
+      // No "always latest Sonnet" alias exists in the API - update this string
+      // by hand when Anthropic ships a newer Sonnet.
+      model: 'claude-sonnet-5',
       max_tokens: 1024,
       messages: [{
         role: 'user',
