@@ -9,7 +9,7 @@ export function NavShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen">
       {isDesktop && <SidebarNav />}
-      <main className={`flex-1 ${isDesktop ? 'ml-60' : 'pb-24'}`}>
+      <main className={`flex-1 min-w-0 ${isDesktop ? 'ml-60' : 'pb-24'}`}>
         {children}
       </main>
       {!isDesktop && <BottomNav />}
