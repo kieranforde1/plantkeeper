@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
 import { sendReminderEmail } from '@/lib/email';
 import { daysUntil, isSnoozeActive } from '@/lib/care-utils';
-import { toZonedTime } from 'date-fns-tz';
 import type { Plant, Settings } from '@/types/supabase';
 
 export async function GET(req: NextRequest) {
@@ -21,12 +20,6 @@ export async function GET(req: NextRequest) {
 
   if (isSnoozeActive(settings as Settings)) {
     return NextResponse.json({ skipped: 'snoozed' });
-  }
-
-  const tz = settings.reminder_tz ?? 'UTC';
-  const localHour = toZonedTime(new Date(), tz).getHours();
-  if (localHour !== (settings.reminder_hour ?? 8)) {
-    return NextResponse.json({ skipped: 'not the right hour' });
   }
 
   const { data: plants } = await (supabase as any)

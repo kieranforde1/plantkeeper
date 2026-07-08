@@ -8,20 +8,12 @@ import Link from 'next/link';
 
 const fetcher = (url: string) => fetch(url).then(r => r.json());
 
-const TIMEZONES = [
-  'UTC', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'America/New_York',
-  'America/Chicago', 'America/Denver', 'America/Los_Angeles', 'America/Toronto',
-  'Australia/Sydney', 'Asia/Tokyo', 'Asia/Singapore',
-];
-
 export default function SettingsPage() {
   const { data: settings, mutate } = useSWR<Settings>('/api/settings', fetcher);
   const { data: rooms, mutate: mutateRooms } = useSWR<string[]>('/api/rooms', fetcher);
   const { theme, setTheme } = useTheme();
 
   const [email, setEmail] = useState('');
-  const [tz, setTz] = useState('UTC');
-  const [hour, setHour] = useState(8);
   const [snoozeUntil, setSnoozeUntil] = useState('');
   const [winterMode, setWinterMode] = useState(false);
   const [renameTarget, setRenameTarget] = useState<string | null>(null);
@@ -32,8 +24,6 @@ export default function SettingsPage() {
   useEffect(() => {
     if (settings) {
       setEmail(settings.reminder_email ?? '');
-      setTz(settings.reminder_tz ?? 'UTC');
-      setHour(settings.reminder_hour ?? 8);
       setSnoozeUntil(settings.snooze_until ?? '');
       setWinterMode(settings.winter_mode ?? false);
     }
@@ -88,33 +78,11 @@ export default function SettingsPage() {
               placeholder="you@example.com"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-muted-text)' }}>Timezone</label>
-              <select
-                className="w-full px-3 py-2 rounded-xl text-sm border outline-none"
-                style={{ background: 'var(--color-bg)', borderColor: '#e5e7eb', color: 'var(--color-text)' }}
-                value={tz}
-                onChange={e => setTz(e.target.value)}
-              >
-                {TIMEZONES.map(t => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-muted-text)' }}>Hour (0–23)</label>
-              <input
-                type="number"
-                min={0}
-                max={23}
-                className="w-full px-3 py-2 rounded-xl text-sm border outline-none"
-                style={{ background: 'var(--color-bg)', borderColor: '#e5e7eb', color: 'var(--color-text)' }}
-                value={hour}
-                onChange={e => setHour(Number(e.target.value))}
-              />
-            </div>
-          </div>
+          <p className="text-xs" style={{ color: 'var(--color-muted-text)' }}>
+            Sent once daily (around 8am UTC) to any plants that are overdue for watering or feeding.
+          </p>
           <button
-            onClick={() => saveSettings({ reminder_email: email, reminder_tz: tz, reminder_hour: hour })}
+            onClick={() => saveSettings({ reminder_email: email })}
             className="w-full py-2.5 rounded-xl font-semibold text-white"
             style={{ background: 'var(--color-primary-brand)' }}
           >
