@@ -49,6 +49,7 @@ export function DiagnoseSheet({ plantId, plantName, commonName, scientificName, 
   const [phase, setPhase] = useState<'pick' | 'analysing' | 'result' | 'saving'>('pick');
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [symptoms, setSymptoms] = useState('');
   const isDesktop = useBreakpoint();
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -65,7 +66,7 @@ export function DiagnoseSheet({ plantId, plantName, commonName, scientificName, 
       const res = await fetch('/api/diagnose', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageUrl, plantName, commonName, scientificName }),
+        body: JSON.stringify({ imageUrl, plantName, commonName, scientificName, symptoms }),
       });
       const data = await res.json();
       if (data.error) throw new Error(data.error);
@@ -107,6 +108,19 @@ export function DiagnoseSheet({ plantId, plantName, commonName, scientificName, 
           <p className="text-sm" style={{ color: 'var(--color-muted-text)' }}>
             Take or upload a clear photo of your plant — leaves, stems, or any problem areas.
           </p>
+          <div>
+            <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-muted-text)' }}>
+              Anything you&apos;ve noticed? (optional)
+            </label>
+            <textarea
+              value={symptoms}
+              onChange={e => setSymptoms(e.target.value)}
+              placeholder="e.g. yellowing leaves, brown spots, drooping since last week…"
+              rows={3}
+              className="w-full px-3 py-2 rounded-xl text-sm border outline-none resize-none"
+              style={{ background: 'var(--color-surface)', borderColor: '#e5e7eb', color: 'var(--color-text)' }}
+            />
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={() => cameraRef.current?.click()}

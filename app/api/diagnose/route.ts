@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { anthropic } from '@/lib/claude';
 
 export async function POST(req: NextRequest) {
-  const { imageUrl, plantName, commonName, scientificName } = await req.json();
+  const { imageUrl, plantName, commonName, scientificName, symptoms } = await req.json();
 
   let imageData: string;
   let mediaType = 'image/jpeg';
@@ -24,9 +24,10 @@ export async function POST(req: NextRequest) {
   const safeMediaType = validMediaTypes.includes(mediaType) ? mediaType : 'image/jpeg';
 
   const plantInfo = [commonName || plantName, scientificName].filter(Boolean).join(' / ');
+  const symptomsText: string | undefined = typeof symptoms === 'string' ? symptoms.trim() : undefined;
 
   const prompt = `You are a plant health expert. Examine this photo of ${plantInfo} and diagnose its health.
-
+${symptomsText ? `\nThe owner describes the following suspected problem(s): "${symptomsText}"\nTake this into account alongside what you see in the photo — confirm, correct, or reassure as appropriate.\n` : ''}
 Return ONLY a valid JSON object with exactly these fields:
 {
   "overall": "healthy" | "concerning" | "critical",
@@ -40,7 +41,7 @@ If the image is too unclear to assess, return:
 
   try {
     const message = await anthropic.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: 'claude-opus-4-8',
       max_tokens: 1024,
       messages: [{
         role: 'user',
