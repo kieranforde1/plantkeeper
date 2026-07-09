@@ -90,9 +90,9 @@ export function PlantCard({ plant, settings, onOptimisticUpdate, onOptimisticRev
 
           {/* Plant name overlay */}
           <div className="absolute bottom-0 left-0 right-0 p-3">
-            <p className="text-white font-semibold text-lg leading-tight truncate">{plant.name}</p>
+            <p className="text-white font-semibold text-base leading-tight truncate">{plant.name}</p>
             {plant.common_name && (
-              <p className="text-white/70 text-base truncate">{plant.common_name}</p>
+              <p className="text-white/70 text-sm truncate">{plant.common_name}</p>
             )}
           </div>
         </div>
@@ -102,10 +102,10 @@ export function PlantCard({ plant, settings, onOptimisticUpdate, onOptimisticRev
           {/* Room + group */}
           <div className="flex items-center gap-2 flex-wrap">
             {plant.room && (
-              <span className="text-base" style={{ color: 'var(--color-muted-text)' }}>📍 {plant.room}</span>
+              <span className="text-sm" style={{ color: 'var(--color-muted-text)' }}>📍 {plant.room}</span>
             )}
             {plant.watering_group && (
-              <span className="flex items-center gap-1 text-base" style={{ color: 'var(--color-muted-text)' }}>
+              <span className="flex items-center gap-1 text-sm" style={{ color: 'var(--color-muted-text)' }}>
                 <span
                   className="w-2 h-2 rounded-full inline-block"
                   style={{ background: plant.watering_group.color }}
@@ -128,7 +128,7 @@ export function PlantCard({ plant, settings, onOptimisticUpdate, onOptimisticRev
           <div className="flex gap-2 pt-1">
             <button
               onClick={(e) => quickLog('watered', e)}
-              className="flex-1 py-3 rounded-lg text-lg font-medium transition-opacity hover:opacity-80 active:scale-95"
+              className="flex-1 py-2.5 rounded-lg text-base font-medium transition-opacity hover:opacity-80 active:scale-95"
               style={{ background: '#7B9E8720', color: 'var(--color-primary-brand)' }}
               aria-label={`Water ${plant.name}`}
             >
@@ -136,7 +136,7 @@ export function PlantCard({ plant, settings, onOptimisticUpdate, onOptimisticRev
             </button>
             <button
               onClick={(e) => quickLog('fed', e)}
-              className="flex-1 py-3 rounded-lg text-lg font-medium transition-opacity hover:opacity-80 active:scale-95"
+              className="flex-1 py-2.5 rounded-lg text-base font-medium transition-opacity hover:opacity-80 active:scale-95"
               style={{ background: '#5CA87A20', color: '#5CA87A' }}
               aria-label={`Feed ${plant.name}`}
             >

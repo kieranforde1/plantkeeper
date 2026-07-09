@@ -4,7 +4,6 @@ import './globals.css';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from '@/components/ui/sonner';
 import { NavShell } from '@/components/nav/nav-shell';
-import { DebugOverlay } from '@/components/debug-overlay';
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: '--font-plus-jakarta',
@@ -37,7 +36,6 @@ export default function RootLayout({
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <NavShell>{children}</NavShell>
           <Toaster richColors position="top-center" />
-          <DebugOverlay />
         </ThemeProvider>
       </body>
     </html>
