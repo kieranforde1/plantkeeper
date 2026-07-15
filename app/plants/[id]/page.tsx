@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { RetirePlantDialog } from '@/components/retire-plant-dialog';
 import { QuickLogSheet } from '@/components/quick-log-sheet';
 import { DiagnoseSheet } from '@/components/diagnose-sheet';
+import { MoveRoomDialog } from '@/components/move-room-dialog';
 
 const LOG_ICONS: Record<string, string> = {
   watered: '💧',
@@ -30,6 +31,7 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
   const { data: settings } = useSettings();
   const [menuOpen, setMenuOpen] = useState(false);
   const [retireOpen, setRetireOpen] = useState(false);
+  const [moveRoomOpen, setMoveRoomOpen] = useState(false);
   const [diagnoseOpen, setDiagnoseOpen] = useState(false);
   const [logOpen, setLogOpen] = useState<'watered' | 'fed' | 'repotted' | 'note' | null>(null);
   const [accordionOpen, setAccordionOpen] = useState(false);
@@ -173,6 +175,13 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
             {menuOpen && (
               <div className="absolute right-0 top-10 rounded-xl shadow-lg overflow-hidden z-10" style={{ background: 'var(--color-surface)', minWidth: '180px' }}>
                 <button
+                  className="block w-full text-left px-4 py-3 text-sm hover:bg-gray-50"
+                  style={{ color: 'var(--color-text)' }}
+                  onClick={() => { setMenuOpen(false); setMoveRoomOpen(true); }}
+                >
+                  📍 Move room
+                </button>
+                <button
                   className="block w-full text-left px-4 py-3 text-sm hover:bg-red-50"
                   style={{ color: 'var(--color-overdue)' }}
                   onClick={() => { setMenuOpen(false); setRetireOpen(true); }}
@@ -192,7 +201,13 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
       <div className="p-4 space-y-4">
         {/* Badges */}
         <div className="flex flex-wrap gap-2">
-          {plant.room && <span className="px-3 py-1 rounded-full text-xs font-medium" style={{ background: '#7B9E8720', color: 'var(--color-primary-brand)' }}>📍 {plant.room}</span>}
+          <button
+            onClick={() => setMoveRoomOpen(true)}
+            className="px-3 py-1 rounded-full text-xs font-medium"
+            style={{ background: '#7B9E8720', color: 'var(--color-primary-brand)' }}
+          >
+            📍 {plant.room ?? 'Add room'}
+          </button>
           {plant.watering_group && (
             <span className="flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium" style={{ background: '#7B9E8720', color: 'var(--color-primary-brand)' }}>
               <span className="w-2 h-2 rounded-full" style={{ background: plant.watering_group.color }} />
@@ -395,6 +410,14 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
         plantId={id}
         onClose={() => setRetireOpen(false)}
         onRetired={() => { window.location.href = '/'; }}
+      />
+
+      <MoveRoomDialog
+        open={moveRoomOpen}
+        plantId={id}
+        currentRoom={plant.room}
+        onClose={() => setMoveRoomOpen(false)}
+        onMoved={() => { setMoveRoomOpen(false); mutate(); toast.success('📍 Room updated'); }}
       />
 
       {diagnoseOpen && (
