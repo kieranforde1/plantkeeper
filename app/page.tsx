@@ -61,6 +61,17 @@ export default function Dashboard() {
     return list;
   }, [plants, settings, filter, search]);
 
+  const byRoom = useMemo(() => {
+    const map = new Map<string, PlantWithGroup[]>();
+    filtered.forEach(p => {
+      const key = p.room || 'No room';
+      map.set(key, [...(map.get(key) ?? []), p]);
+    });
+    return [...map.entries()].sort(([a], [b]) =>
+      a === 'No room' ? 1 : b === 'No room' ? -1 : a.localeCompare(b)
+    );
+  }, [filtered]);
+
   function handleOptimisticUpdate(plantId: string, field: 'last_watered_at' | 'last_fed_at', time: string) {
     mutatePlants(
       (current) => current?.map(p => p.id === plantId ? { ...p, [field]: time } : p),
@@ -187,16 +198,36 @@ export default function Dashboard() {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {filtered.map(plant => settings && (
-            <PlantCard
-              key={plant.id}
-              plant={plant}
-              settings={settings}
-              onOptimisticUpdate={handleOptimisticUpdate}
-              onOptimisticRevert={handleOptimisticRevert}
-            />
-          ))}
+        <div className="space-y-6">
+          {byRoom.map(([room, roomPlants]) => {
+            const dueCount = settings
+              ? roomPlants.filter(p => {
+                  const s = careStatus(daysUntil(p.last_watered_at, p.watering_frequency_days, settings), settings);
+                  return s === 'overdue' || s === 'due-soon';
+                }).length
+              : 0;
+            return (
+              <section key={room}>
+                <div className="flex items-baseline justify-between mb-2">
+                  <h2 className="text-xl font-semibold" style={{ color: 'var(--color-text)' }}>📍 {room}</h2>
+                  <span className="text-sm" style={{ color: 'var(--color-muted-text)' }}>
+                    {dueCount > 0 ? `${dueCount} of ${roomPlants.length} to water` : `${roomPlants.length} plants · all watered`}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {roomPlants.map(plant => settings && (
+                    <PlantCard
+                      key={plant.id}
+                      plant={plant}
+                      settings={settings}
+                      onOptimisticUpdate={handleOptimisticUpdate}
+                      onOptimisticRevert={handleOptimisticRevert}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
       )}
     </div>
