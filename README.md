@@ -46,7 +46,7 @@ cp .env.example .env.local
 | `RESEND_API_KEY` | Sending reminder emails. |
 | `REMINDER_EMAIL` | Not used yet. Set the address on the app's settings page instead. |
 | `CRON_SECRET` | Lets the daily reminder job in. Use a long random value. |
-| `APP_PASSPHRASE` | What you type to log in. At least 12 characters. |
+| `APP_PASSPHRASE` | What you type to log in. At least 4 characters, but longer is safer. |
 | `SESSION_SECRET` | Signs the login cookie. At least 32 characters. |
 
 To make a long random value:
