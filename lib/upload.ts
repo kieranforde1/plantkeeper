@@ -8,10 +8,17 @@ export async function compressForAI(file: File): Promise<File> {
   return imageCompression(file, { maxSizeMB: 0.2, maxWidthOrHeight: 800, useWebWorker: true });
 }
 
-export async function uploadToStorage(file: File, plantId: string): Promise<string> {
+export async function uploadToStorage(file: File, folder: string): Promise<string> {
+  const res = await fetch('/api/photos/upload-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ folder }),
+  });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error ?? 'Could not start the upload');
+
   const { supabase } = await import('./supabase');
-  const path = `plants/${plantId}/${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
-  const { error } = await supabase.storage.from('plant-photos').upload(path, file);
+  const { error } = await supabase.storage.from('plant-photos').uploadToSignedUrl(body.path, body.token, file);
   if (error) throw error;
-  return supabase.storage.from('plant-photos').getPublicUrl(path).data.publicUrl;
+  return body.publicUrl;
 }

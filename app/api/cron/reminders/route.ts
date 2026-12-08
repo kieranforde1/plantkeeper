@@ -3,11 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@/lib/supabase-server';
 import { sendReminderEmail } from '@/lib/email';
 import { daysUntil, isSnoozeActive } from '@/lib/care-utils';
+import { isCronRequest } from '@/lib/session';
 import type { Plant, Settings } from '@/types/supabase';
 
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization');
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCronRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
