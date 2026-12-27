@@ -1,11 +1,10 @@
 'use client';
 import { useState } from 'react';
 import useSWR from 'swr';
+import { fetcher } from '@/lib/fetcher';
 import { toast } from 'sonner';
 import type { WateringGroup, Plant } from '@/types/supabase';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-
-const fetcher = (url: string) => fetch(url).then(r => r.json());
 
 export default function GroupsPage() {
   const { data: groups, mutate } = useSWR<WateringGroup[]>('/api/groups', fetcher);

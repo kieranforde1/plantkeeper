@@ -1,12 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
+import { fetcher } from '@/lib/fetcher';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import type { Settings } from '@/types/supabase';
 import Link from 'next/link';
-
-const fetcher = (url: string) => fetch(url).then(r => r.json());
 
 export default function SettingsPage() {
   const { data: settings, mutate } = useSWR<Settings>('/api/settings', fetcher);

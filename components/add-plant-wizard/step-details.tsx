@@ -1,10 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
+import { fetcher } from '@/lib/fetcher';
 import type { AIResult } from './index';
 import type { WateringGroup } from '@/types/supabase';
-
-const fetcher = (url: string) => fetch(url).then(r => r.json());
 
 interface StepDetailsProps {
   photoUrl: string | null;
