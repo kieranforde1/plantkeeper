@@ -54,10 +54,10 @@ export async function GET(req: NextRequest) {
       const feedDays = daysUntil(plant.last_fed_at, plant.feeding_frequency_days, settings as Settings);
       const needs: string[] = [];
       if (waterDays !== null && waterDays <= 0) {
-        needs.push(`watering (${Math.abs(waterDays)}d overdue)`);
+        needs.push(`watering (${waterDays === 0 ? 'due today' : `${Math.abs(waterDays)}d overdue`})`);
       }
       if (feedDays !== null && feedDays <= 0) {
-        needs.push(`feeding (${Math.abs(feedDays)}d overdue)`);
+        needs.push(`feeding (${feedDays === 0 ? 'due today' : `${Math.abs(feedDays)}d overdue`})`);
       }
       return `<tr><td style="padding:8px 16px;font-weight:600">${plant.name}</td><td style="padding:8px 16px;color:#6B7280">${needs.join(', ')}</td></tr>`;
     })

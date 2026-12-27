@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import { StepPhoto } from './step-photo';
 import { StepAIReview } from './step-ai-review';
 import { StepDetails } from './step-details';
@@ -86,10 +87,11 @@ export default function AddPlantWizard() {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(plant),
             });
+            if (!res.ok) { toast.error('Failed to save plant'); return; }
             const data = await res.json();
             router.push(`/plants/${data.id}`);
           }}
-          onBack={() => setStep(photoUrl ? 2 : 1)}
+          onBack={() => setStep(aiResult ? 2 : 1)}
         />
       )}
     </div>

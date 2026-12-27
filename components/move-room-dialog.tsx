@@ -1,9 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
+import { fetcher } from '@/lib/fetcher';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-
-const fetcher = (url: string) => fetch(url).then(r => r.json());
 
 interface MoveRoomDialogProps {
   open: boolean;

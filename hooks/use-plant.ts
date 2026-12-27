@@ -1,8 +1,7 @@
 'use client';
 import useSWR from 'swr';
+import { fetcher } from '@/lib/fetcher';
 import type { Plant, CareLog, PlantPhoto, WateringGroup } from '@/types/supabase';
-
-const fetcher = (url: string) => fetch(url).then(r => r.json());
 
 export interface PlantDetail extends Plant {
   watering_group: WateringGroup | null;

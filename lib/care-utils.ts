@@ -23,9 +23,8 @@ export function daysUntil(
     ? Math.ceil(frequencyDays * 1.3)
     : frequencyDays;
 
-  if (!lastAt) {
-    return -effectiveFrequency;
-  }
+  // Never done: due today. How long it has been is unknown, so don't call it overdue.
+  if (!lastAt) return 0;
 
   const last = new Date(lastAt);
   const nextDue = new Date(last.getTime() + effectiveFrequency * 24 * 60 * 60 * 1000);
