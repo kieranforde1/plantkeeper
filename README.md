@@ -12,7 +12,7 @@ A house plant tracker for one household. It works out when each plant needs wate
 - **Add a plant from a photo.** Claude identifies it and suggests how often to water and feed it, how much light it needs and whether it's toxic. You check and edit the details before saving.
 - **See what needs doing.** Plants show as overdue, due soon or good. You can filter by room or use the schedule page.
 - **Log care.** Record watering, feeding and repotting, and undo a mistake.
-- **Set your own schedule.** Choose how often to water and feed each plant when you add it, or change it later on the plant's page.
+- **Get a schedule automatically.** Adding a plant without a photo? Say what kind it is and Claude fills in how often to water and feed it. You can change it then, or later on the plant's page.
 - **Water in groups.** Put plants on the same schedule and water them all at once.
 - **Diagnose a problem.** Photograph a plant and Claude says what might be wrong and what to do.
 - **Allow for winter and holidays.** Schedules stretch by 30% from November to February, or when winter mode is on. Holiday mode pauses reminders until a date you pick.
