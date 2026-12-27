@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import useSWR from 'swr';
 import { fetcher } from '@/lib/fetcher';
-import { parseScheduleDays } from '@/lib/schedule';
+import { parseScheduleDays, DEFAULT_WATER_DAYS, DEFAULT_FEED_DAYS } from '@/lib/schedule';
 import { ScheduleFields } from '@/components/schedule-fields';
 import type { AIResult } from './index';
 import type { WateringGroup } from '@/types/supabase';
@@ -27,39 +27,41 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
   const [notes, setNotes] = useState('');
   const [groupId, setGroupId] = useState('');
   const [newGroupName, setNewGroupName] = useState('');
-  const [waterDays, setWaterDays] = useState(aiResult?.watering_frequency_days?.toString() ?? '');
-  const [feedDays, setFeedDays] = useState(aiResult?.feeding_frequency_days?.toString() ?? '');
+  const [waterDays, setWaterDays] = useState((aiResult?.watering_frequency_days ?? DEFAULT_WATER_DAYS).toString());
+  const [feedDays, setFeedDays] = useState((aiResult?.feeding_frequency_days ?? DEFAULT_FEED_DAYS).toString())
+  const [species, setSpecies] = useState('');
+  const [lookedUp, setLookedUp] = useState('');
+  const [scheduleEdited, setScheduleEdited] = useState(false);
+  const [suggestion, setSuggestion] = useState<'idle' | 'loading' | 'done' | 'failed'>('idle');
   const [saving, setSaving] = useState(false);
 
   const parsedWaterDays = parseScheduleDays(waterDays);
   const parsedFeedDays = parseScheduleDays(feedDays);
   const scheduleInvalid = parsedWaterDays === undefined || parsedFeedDays === undefined;
 
-  // Choosing a group fills in its interval, unless a watering interval is already set.
-  function handleGroupChange(id: string) {
-    setGroupId(id);
-    const group = groups?.find(g => g.id === id);
-    if (waterDays.trim()) return;
-    if (group) setWaterDays(group.schedule_days.toString());
-    else if (id === 'new') setWaterDays('7');
-  }
-
-  useEffect(() => {
-    if (groups && aiResult) {
-      const freq = aiResult.watering_frequency_days;
-      const match = groups.find(g => Math.abs(g.schedule_days - freq) <= 1);
-      if (match) {
-        setGroupId(match.id);
-      } else {
-        setGroupId('new');
-        setNewGroupName(aiResult.watering_group_suggestion ?? 'Weekly');
-      }
-    } else if (groups?.length === 0) {
-      setGroupId('new');
-      setNewGroupName('Weekly');
-      setWaterDays(days => days || '7');
+  // Fills in the schedule from the plant type. Never overwrites days typed by hand.
+  async function suggestSchedule() {
+    const type = species.trim();
+    if (!type || type === lookedUp || scheduleEdited) return;
+    setLookedUp(type);
+    setSuggestion('loading');
+    try {
+      const res = await fetch('/api/suggest-schedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ species: type }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.known) throw new Error('No suggestion');
+      setWaterDays(data.watering_frequency_days.toString());
+      setFeedDays(data.feeding_frequency_days.toString());
+      setSuggestion('done');
+    } catch {
+      setWaterDays(DEFAULT_WATER_DAYS.toString());
+      setFeedDays(DEFAULT_FEED_DAYS.toString());
+      setSuggestion('failed');
     }
-  }, [groups, aiResult]);
+  }
 
   async function handleSave() {
     if (!name.trim() || scheduleInvalid) return;
@@ -89,6 +91,7 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
         pot_type: potType || null,
         date_acquired: dateAcquired || null,
         notes: notes || null,
+        common_name: species.trim() || null,
         watering_frequency_days: parsedWaterDays,
         feeding_frequency_days: parsedFeedDays,
         watering_group_id: resolvedGroupId && resolvedGroupId !== 'none' ? resolvedGroupId : null,
@@ -135,6 +138,30 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
           onChange={e => setName(e.target.value)}
         />
       </div>
+
+      {!aiResult && (
+        <div>
+          <label htmlFor="new-species" className="block text-xs font-medium mb-1" style={{ color: 'var(--color-muted-text)' }}>What kind of plant is it?</label>
+          <input
+            id="new-species"
+            type="text"
+            maxLength={100}
+            placeholder="e.g. Peace lily"
+            aria-describedby="new-species-help"
+            className="w-full px-3 py-2 rounded-xl text-sm border outline-none"
+            style={{ background: 'var(--color-surface)', borderColor: '#e5e7eb', color: 'var(--color-text)' }}
+            value={species}
+            onChange={e => setSpecies(e.target.value)}
+            onBlur={suggestSchedule}
+          />
+          <p id="new-species-help" role="status" className="text-xs mt-1" style={{ color: 'var(--color-muted-text)' }}>
+            {suggestion === 'loading' ? 'Working out a schedule…'
+              : suggestion === 'done' ? 'Schedule filled in below. You can change it.'
+              : suggestion === 'failed' ? 'Couldn’t work out a schedule, so we’ve used a general one. You can change it.'
+              : 'We’ll use this to set the watering and feeding schedule.'}
+          </p>
+        </div>
+      )}
 
       <div>
         <label className="block text-xs font-medium mb-1" style={{ color: 'var(--color-muted-text)' }}>Room</label>
@@ -194,7 +221,7 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
           className="w-full px-3 py-2 rounded-xl text-sm border outline-none mb-2"
           style={{ background: 'var(--color-surface)', borderColor: '#e5e7eb', color: 'var(--color-text)' }}
           value={groupId}
-          onChange={e => handleGroupChange(e.target.value)}
+          onChange={e => setGroupId(e.target.value)}
         >
           <option value="none">No group</option>
           {groups?.map(g => <option key={g.id} value={g.id}>{g.name} (every {g.schedule_days}d)</option>)}
@@ -216,8 +243,8 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
         idPrefix="new"
         waterDays={waterDays}
         feedDays={feedDays}
-        onWaterDaysChange={setWaterDays}
-        onFeedDaysChange={setFeedDays}
+        onWaterDaysChange={days => { setScheduleEdited(true); setWaterDays(days); }}
+        onFeedDaysChange={days => { setScheduleEdited(true); setFeedDays(days); }}
       />
 
       <div>
@@ -249,7 +276,7 @@ export function StepDetails({ photoUrl, aiResult, onSave, onBack }: StepDetailsP
         </button>
         <button
           onClick={handleSave}
-          disabled={!name.trim() || scheduleInvalid || saving}
+          disabled={!name.trim() || scheduleInvalid || saving || suggestion === 'loading'}
           className="flex-2 py-3 px-6 rounded-xl font-semibold text-white disabled:opacity-40"
           style={{ background: 'var(--color-primary-brand)' }}
         >

@@ -7,3 +7,7 @@ export function parseScheduleDays(value: string): number | null | undefined {
   const days = Number(text);
   return Number.isInteger(days) && days >= 1 && days <= MAX_SCHEDULE_DAYS ? days : undefined;
 }
+
+/** Starting point for a plant we know nothing about. */
+export const DEFAULT_WATER_DAYS = 7;
+export const DEFAULT_FEED_DAYS = 30;
