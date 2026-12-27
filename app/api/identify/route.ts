@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { anthropic } from '@/lib/claude';
+import { isOwnPhotoUrl } from '@/lib/photo-url';
 
 const IDENTIFY_PROMPT = `You are a plant identification expert. Examine this image and identify the plant.
 Return ONLY a valid JSON object — no markdown, no prose, just raw JSON — with exactly these fields:
@@ -28,6 +29,7 @@ If you cannot identify the plant, return:
 
 export async function POST(req: NextRequest) {
   const { imageUrl } = await req.json();
+  if (!isOwnPhotoUrl(imageUrl)) return NextResponse.json({ identified: false, reason: 'Invalid photo address' }, { status: 400 });
 
   let imageData: string;
   let mediaType = 'image/jpeg';

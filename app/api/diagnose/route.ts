@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { anthropic } from '@/lib/claude';
+import { isOwnPhotoUrl } from '@/lib/photo-url';
 
 export async function POST(req: NextRequest) {
   const { imageUrl, plantName, commonName, scientificName, symptoms } = await req.json();
+  if (!isOwnPhotoUrl(imageUrl)) return NextResponse.json({ error: 'Invalid photo address' }, { status: 400 });
 
   let imageData: string;
   let mediaType = 'image/jpeg';
