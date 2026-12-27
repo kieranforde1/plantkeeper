@@ -14,6 +14,7 @@ import { RetirePlantDialog } from '@/components/retire-plant-dialog';
 import { QuickLogSheet } from '@/components/quick-log-sheet';
 import { DiagnoseSheet } from '@/components/diagnose-sheet';
 import { MoveRoomDialog } from '@/components/move-room-dialog';
+import { ScheduleDialog } from '@/components/schedule-dialog';
 
 const LOG_ICONS: Record<string, string> = {
   watered: '💧',
@@ -32,6 +33,7 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
   const [menuOpen, setMenuOpen] = useState(false);
   const [retireOpen, setRetireOpen] = useState(false);
   const [moveRoomOpen, setMoveRoomOpen] = useState(false);
+  const [scheduleOpen, setScheduleOpen] = useState(false);
   const [diagnoseOpen, setDiagnoseOpen] = useState(false);
   const [logOpen, setLogOpen] = useState<'watered' | 'fed' | 'repotted' | 'note' | null>(null);
   const [accordionOpen, setAccordionOpen] = useState(false);
@@ -231,7 +233,16 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
 
         {/* Care status panel */}
         <div className="rounded-2xl p-4 space-y-3" style={{ background: 'var(--color-surface)' }}>
-          <h2 className="font-semibold text-sm" style={{ color: 'var(--color-muted-text)' }}>CARE STATUS</h2>
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold text-sm" style={{ color: 'var(--color-muted-text)' }}>CARE STATUS</h2>
+            <button
+              onClick={() => setScheduleOpen(true)}
+              className="text-xs px-2 py-1 rounded-lg"
+              style={{ color: 'var(--color-primary-brand)', border: '1px solid currentColor' }}
+            >
+              {plant.watering_frequency_days || plant.feeding_frequency_days ? 'Edit schedule' : 'Set schedule'}
+            </button>
+          </div>
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
@@ -418,6 +429,15 @@ export default function PlantDetailPage({ params }: { params: Promise<{ id: stri
         currentRoom={plant.room}
         onClose={() => setMoveRoomOpen(false)}
         onMoved={() => { setMoveRoomOpen(false); mutate(); toast.success('📍 Room updated'); }}
+      />
+
+      <ScheduleDialog
+        open={scheduleOpen}
+        plantId={id}
+        currentWaterDays={plant.watering_frequency_days}
+        currentFeedDays={plant.feeding_frequency_days}
+        onClose={() => setScheduleOpen(false)}
+        onSaved={() => { setScheduleOpen(false); mutate(); }}
       />
 
       {diagnoseOpen && (
