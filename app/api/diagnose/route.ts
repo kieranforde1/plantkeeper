@@ -46,7 +46,7 @@ If the image is too unclear to assess, return:
       // No "always latest Sonnet" alias exists in the API - update this string
       // by hand when Anthropic ships a newer Sonnet.
       model: 'claude-sonnet-5',
-      max_tokens: 1024,
+      max_tokens: 8000,
       messages: [{
         role: 'user',
         content: [
@@ -59,7 +59,8 @@ If the image is too unclear to assess, return:
       }],
     });
 
-    const raw = message.content[0].type === 'text' ? message.content[0].text : '';
+    // Sonnet 5 thinks by default, so the text isn't always the first block.
+    const raw = message.content.find(block => block.type === 'text')?.text ?? '';
     const text = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/i, '').trim();
     try {
       return NextResponse.json(JSON.parse(text));
